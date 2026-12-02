@@ -172,3 +172,7 @@
 .overlay-vision { font-size: 3.4cqh; max-width: 70cqw; color: #e8e0ff; font-style: italic; }
 .overlay-hint { font-size: 3cqh; color: #b8c8e0; animation: hint-blink 1.2s steps(2) infinite; }
 @keyframes hint-blink { 50% { opacity: 0.4; } }
+
+/* 会話シーン中は HUD を隠す */
+.hud.hidden-all { opacity: 0; transition: opacity 0.3s; }
+.hud { transition: opacity 0.3s; }

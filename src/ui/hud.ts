@@ -83,6 +83,8 @@ export class Hud {
   private hurtFlash = 0;
   private justFlash = 0;
   private overlayKey = '';
+  /** false のあいだ勝利画面に「もう一度挑む」を出さない（物語の続きがあるとき） */
+  private retryOffered = true;
 
   constructor(container: HTMLElement) {
     this.root = el('div', 'hud', container);
@@ -115,6 +117,22 @@ export class Hud {
     el('div', 'controls', this.root, t('ui.controls'));
     this.vignette = el('div', 'vignette', this.root);
     this.overlay = el('div', 'overlay', this.root);
+  }
+
+  /** 会話シーンなどのあいだ HUD ごと隠す */
+  setVisible(visible: boolean): void {
+    this.root.classList.toggle('hidden-all', !visible);
+  }
+
+  setRetryOffered(offered: boolean): void {
+    if (this.retryOffered === offered) return;
+    this.retryOffered = offered;
+    this.overlayKey = '';
+  }
+
+  /** 字幕の再生がすべて終わったか */
+  get subtitlesIdle(): boolean {
+    return this.lineTimer <= 0 && this.lineQueue.length === 0;
   }
 
   reset(): void {
@@ -272,7 +290,7 @@ export class Hud {
       el('div', 'overlay-title', this.overlay, t('ui.enemyDefeated'));
       el('div', 'overlay-sub', this.overlay, t('ui.fragmentObtained'));
       el('div', 'overlay-vision', this.overlay, `「${view.boss.rewardVision}」`);
-      el('div', 'overlay-hint', this.overlay, `${t('ui.retryAgain')}（${t('ui.retryHint')}）`);
+      if (this.retryOffered) el('div', 'overlay-hint', this.overlay, `${t('ui.retryAgain')}（${t('ui.retryHint')}）`);
     } else if (key === 'gameover') {
       el('div', 'overlay-title', this.overlay, t('ui.gameOver'));
       el('div', 'overlay-hint', this.overlay, `${t('ui.retry')}（${t('ui.retryHint')}）`);

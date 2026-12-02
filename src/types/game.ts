@@ -838,6 +838,9 @@ export type FlagValue = boolean | number;
 export type KnownFlagId =
   | 'flag.truthRevealed'
   | 'flag.ch1.beaconLit'
+  | 'flag.ch1.askedAboutBeasts'
+  | 'flag.ch1.answeredNight'
+  | 'flag.ch1.readHimoriStele'
   | 'flag.ch2.beaconLit'
   | 'flag.ch3.beaconBroken'
   | 'flag.ch4.namesRecalled'
