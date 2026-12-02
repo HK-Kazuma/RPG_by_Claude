@@ -3,14 +3,27 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #0b0d14;
+  background: #05060c;
 }
 
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 3DS上画面と同じ 5:3 の枠。HUD は枠のコンテナ単位で大きさを決める */
 #app {
+  position: relative;
+  aspect-ratio: 5 / 3;
+  width: min(100vw, calc(100vh * 5 / 3));
+  height: min(100vh, calc(100vw * 3 / 5));
+  container-type: size;
+}
+
+.game-canvas {
+  display: block;
   width: 100%;
   height: 100%;
-}
-
-canvas {
-  display: block;
+  image-rendering: pixelated;
 }

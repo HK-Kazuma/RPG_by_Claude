@@ -1,56 +1,60 @@
-import * as THREE from 'three';
+/**
+ * エントリーポイント: 第1章 守護者戦（バトルMVP）。
+ * ロジックは 60Hz 固定ステップ（core）、描画（scene）と HUD（ui）は可変フレームで状態を読むだけ。
+ */
 import './style.css';
+import { Battle } from './core/battle';
+import { Input } from './core/input';
+import { ARENA_CH1 } from './data/arena_ch1';
+import { BattleScene } from './scene/battleScene';
+import type { BattleEvent } from './types/battle';
+import { Hud } from './ui/hud';
 
-// 初期セットアップ確認用の最小シーン（3DS風のローポリ＋低解像度レンダリング）
-const app = document.querySelector<HTMLDivElement>('#app')!;
+const FIXED_STEP = 1 / 60;
+/** タブ復帰などで溜まりすぎた時間は捨てる */
+const MAX_FRAME_TIME = 0.25;
 
-// 3DS上画面相当の内部解像度で描画し、CSSで拡大してドット感を出す
-const INTERNAL_WIDTH = 400;
-const INTERNAL_HEIGHT = 240;
+const app = document.querySelector<HTMLDivElement>('#app');
+if (!app) throw new Error('#app が見つかりません');
 
-const renderer = new THREE.WebGLRenderer({ antialias: false });
-renderer.setPixelRatio(1);
-renderer.setSize(INTERNAL_WIDTH, INTERNAL_HEIGHT, false);
-renderer.domElement.style.width = '100%';
-renderer.domElement.style.height = '100%';
-renderer.domElement.style.imageRendering = 'pixelated';
-renderer.domElement.style.objectFit = 'contain';
-app.appendChild(renderer.domElement);
+const world = new BattleScene(app, ARENA_CH1);
+const hud = new Hud(app);
+const input = new Input(world.canvas);
+let battle = new Battle();
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1a1f33);
-scene.fog = new THREE.Fog(0x1a1f33, 8, 30);
+let last = performance.now();
+let acc = 0;
+let realTime = 0;
 
-const camera = new THREE.PerspectiveCamera(50, INTERNAL_WIDTH / INTERNAL_HEIGHT, 0.1, 100);
-camera.position.set(0, 4, 8);
-camera.lookAt(0, 0.5, 0);
+const frame = (now: number): void => {
+  const frameDt = Math.min(MAX_FRAME_TIME, (now - last) / 1000);
+  last = now;
+  realTime += frameDt;
+  acc += frameDt;
+  input.pollGamepad();
 
-scene.add(new THREE.HemisphereLight(0x8899ff, 0x221133, 0.9));
-const sun = new THREE.DirectionalLight(0xffeedd, 1.2);
-sun.position.set(5, 10, 4);
-scene.add(sun);
+  const events: BattleEvent[] = [];
+  while (acc >= FIXED_STEP) {
+    battle.step(FIXED_STEP, input);
+    events.push(...battle.drainEvents());
+    acc -= FIXED_STEP;
+  }
 
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(40, 40),
-  new THREE.MeshLambertMaterial({ color: 0x2f4a3a }),
-);
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
+  if (battle.retryRequested) {
+    battle = new Battle();
+    world.reset();
+    hud.reset();
+    events.length = 0;
+  }
 
-// プレイヤー仮モデル（ローポリ）
-const player = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(0.6, 0),
-  new THREE.MeshLambertMaterial({ color: 0xc9b37e, flatShading: true }),
-);
-player.position.y = 0.6;
-scene.add(player);
+  const view = battle.view();
+  world.update(view, events, frameDt, realTime);
+  hud.update(view, events, frameDt, (p) => world.project(p), input.pointerLocked || input.interacted);
+  requestAnimationFrame(frame);
+};
+requestAnimationFrame(frame);
 
-window.addEventListener('resize', () => renderer.setSize(INTERNAL_WIDTH, INTERNAL_HEIGHT, false));
-
-const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => {
-  const t = clock.getElapsedTime();
-  player.rotation.y = t * 0.8;
-  player.position.y = 0.6 + Math.sin(t * 2) * 0.1;
-  renderer.render(scene, camera);
-});
+// 開発中の確認用（ブラウザのコンソールから状態を見る）
+if (import.meta.env.DEV) {
+  Object.assign(window, { __battle: () => battle });
+}
