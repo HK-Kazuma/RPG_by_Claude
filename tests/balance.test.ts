@@ -20,10 +20,8 @@ const comboSeconds = (motions.attack_1.cancelWindow?.from ?? 0.25) + (motions.at
   motions.attack_3.startup + motions.attack_3.active + motions.attack_3.recovery;
 
 describe('根の翁のバランス', () => {
-  // 既知の不合格（2026-12-02）: 想定撃破時間 0.7〜2.1 分で、目安 3〜5 分より短い。
-  // 数値（根の翁の HP 600・body_block 1.5倍）を変えるかは game-architect の判断待ち（PROGRESS.md）。
-  // 調整して目安に入ったら it.fails を it に戻すこと（入ったのに it.fails のままだとこのテストが落ちて知らせる）。
-  it.fails('3段コンボで倒すのに必要な回数と、純粋な攻撃時間（撃破時間の目安 3〜5 分）', () => {
+  // 2026-12-02: HP 600 では 0.7〜2.1 分で短すぎたため、HP を 1500 に上げた（body_block 1.5倍はそのまま）。
+  it('3段コンボで倒すのに必要な回数と、純粋な攻撃時間（撃破時間の目安 3〜5 分）', () => {
     const side = hit(motions.attack_1.multiplier ?? 1) + hit(motions.attack_2.multiplier ?? 1) + hit(motions.attack_3.multiplier ?? 1);
     const front = hit(motions.attack_1.multiplier ?? 1, NENOOKINA_AI.bodyBlockMultiplier) +
       hit(motions.attack_2.multiplier ?? 1, NENOOKINA_AI.bodyBlockMultiplier) +

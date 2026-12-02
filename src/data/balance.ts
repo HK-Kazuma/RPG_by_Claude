@@ -119,7 +119,7 @@ export const BALANCE: BalanceData = {
 
   // spec 4.6
   bosses: {
-    'boss.nenookina': { maxHp: 600, attack: 18, magic: 0, defense: 8, poise: 80 },
+    'boss.nenookina': { maxHp: 1500, attack: 18, magic: 0, defense: 8, poise: 80 },
     'boss.sarana': { maxHp: 800, attack: 22, magic: 18, defense: 10, poise: 90 },
     'boss.yuu': { maxHp: 900, attack: 24, magic: 20, defense: 12, poise: 60 },
     'boss.white_mother': { maxHp: 1500, attack: 28, magic: 28, defense: 14, poise: 120 },

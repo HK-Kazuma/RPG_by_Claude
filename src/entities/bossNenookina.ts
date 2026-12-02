@@ -55,7 +55,7 @@ export class BossNenookina {
   private readonly anchor: { x: number; z: number };
 
   constructor(arena: ArenaLayout) {
-    this.stats = BALANCE.bosses['boss.nenookina'] ?? { maxHp: 600, attack: 18, magic: 0, defense: 8, poise: 80 };
+    this.stats = BALANCE.bosses['boss.nenookina'] ?? { maxHp: 1500, attack: 18, magic: 0, defense: 8, poise: 80 };
     this.story = loadBossStory('boss.nenookina');
     this.anchor = { x: arena.hollowAnchor.x, z: arena.hollowAnchor.z };
     this.pos = vec3(arena.bossStart.x, arena.bossStart.y, arena.bossStart.z);
