@@ -82,7 +82,10 @@ export class Hud {
   private apFlash = 0;
   private hurtFlash = 0;
   private justFlash = 0;
-  private overlayKey = '';
+  /** null = 次の update で必ず描き直す（リトライ直後に前の結果画面を残さない） */
+  private overlayKey: string | null = null;
+  private readonly itemSlot: HTMLDivElement;
+  private readonly itemCount: HTMLSpanElement;
   /** false のあいだ勝利画面に「もう一度挑む」を出さない（物語の続きがあるとき） */
   private retryOffered = true;
 
@@ -109,6 +112,12 @@ export class Hud {
       const cd = el('div', 'slot-cd', slot);
       this.slots.set(id, { root: slot, cd });
     }
+    // 白露の雫（アビリティの隣。所持数を出す）
+    this.itemSlot = el('div', 'slot item-slot', palette);
+    el('span', 'slot-key', this.itemSlot, '4');
+    el('span', 'slot-glyph', this.itemSlot, t('ui.itemSlot'));
+    el('span', 'slot-name', this.itemSlot, t('ui.itemUsed'));
+    this.itemCount = el('span', 'slot-cost', this.itemSlot);
 
     this.marker = el('div', 'lock-marker', this.root);
     this.subtitle = el('div', 'subtitle', this.root);
@@ -127,7 +136,7 @@ export class Hud {
   setRetryOffered(offered: boolean): void {
     if (this.retryOffered === offered) return;
     this.retryOffered = offered;
-    this.overlayKey = '';
+    this.overlayKey = null;
   }
 
   /** 字幕の再生がすべて終わったか */
@@ -141,7 +150,7 @@ export class Hud {
     this.lineQueue = [];
     this.lineTimer = 0;
     this.subtitle.classList.remove('show');
-    this.overlayKey = '';
+    this.overlayKey = null;
     this.hp.trailRatio = 1;
     this.bossHp.trailRatio = 1;
   }
@@ -176,6 +185,15 @@ export class Hud {
       if (cost) cost.textContent = `${a.apCost}`;
       slot.cd.style.height = `${(a.cooldownRemaining / a.cooldown) * 100}%`;
       slot.root.classList.toggle('casting', p.action === `ability_${a.id}`);
+    }
+
+    // 白露の雫
+    const item = view.consumable;
+    this.itemSlot.style.display = item ? '' : 'none';
+    if (item) {
+      this.itemCount.textContent = `×${item.count}`;
+      this.itemSlot.classList.toggle('disabled', item.count <= 0);
+      this.itemSlot.classList.toggle('ready', item.count > 0);
     }
 
     // ロックオンマーカー（ターゲット頭上の小さな菱形）
@@ -217,6 +235,13 @@ export class Hud {
         break;
       case 'heal':
         this.spawnFloat(`+${ev.amount}`, { x: ev.position.x, y: ev.position.y + 1.8, z: ev.position.z }, 'heal');
+        break;
+      case 'item_used':
+        this.spawnFloat(`+${ev.amount}`, { x: ev.position.x, y: ev.position.y + 1.8, z: ev.position.z }, 'heal');
+        this.spawnFloat(ev.name, null, 'notice');
+        break;
+      case 'item_none':
+        this.spawnFloat(t('ui.itemNone'), null, 'notice warn');
         break;
       case 'heal_interrupted':
         this.spawnFloat(t('ui.healInterrupted'), null, 'notice warn');

@@ -42,6 +42,9 @@ const PAD_TO_KEY: readonly (readonly [number, string])[] = [
   [15, 'ArrowRight'],
 ];
 
+/** 章の終わりの選択肢: 記録を読み返す／もう一度守護者に挑む／はじめから遊ぶ */
+const CHAPTER_END_OPTIONS = 3;
+
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?: HTMLElement, text?: string): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -264,10 +267,17 @@ export class StoryUi implements StoryPresenter {
     const buttons = el('div', 'chapter-end-buttons', this.endScreen);
     const archive = el('button', 'story-button', buttons, t('ui.chapterEndArchive'));
     const retry = el('button', 'story-button', buttons, t('ui.chapterEndRetry'));
+    const restart = el('button', 'story-button', buttons, t('ui.chapterEndRestart'));
     archive.addEventListener('click', () => this.archive.open());
     retry.addEventListener('click', () => {
       if (this.modal.kind === 'chapterEnd') {
         this.modal.selected = 1;
+        this.confirm();
+      }
+    });
+    restart.addEventListener('click', () => {
+      if (this.modal.kind === 'chapterEnd') {
+        this.modal.selected = 2;
         this.confirm();
       }
     });
@@ -366,7 +376,8 @@ export class StoryUi implements StoryPresenter {
       if (DOWN_KEYS.has(code)) this.selectChoice((m.selected + 1) % m.choices.length);
     }
     if (m.kind === 'chapterEnd' && (code === 'ArrowLeft' || code === 'ArrowRight' || code === 'KeyA' || code === 'KeyD')) {
-      m.selected = 1 - m.selected;
+      const dir = code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1;
+      m.selected = (m.selected + dir + CHAPTER_END_OPTIONS) % CHAPTER_END_OPTIONS;
       this.renderEndSelection();
     }
     return true;
@@ -420,6 +431,11 @@ export class StoryUi implements StoryPresenter {
         if (this.time < m.readyAt) return;
         if (m.selected === 0) {
           this.archive.open();
+          return;
+        }
+        if (m.selected === 2) {
+          // 物語の状態はセーブしていないので、読み込み直してタイトルから
+          window.location.reload();
           return;
         }
         this.modal = { kind: 'none' };

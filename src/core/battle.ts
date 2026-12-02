@@ -7,7 +7,7 @@ import { BALANCE, MOVEMENT, NENOOKINA_AI } from '../data/balance';
 import { BossNenookina, type BossHitArea, type BossStepContext } from '../entities/bossNenookina';
 import { Player } from '../entities/player';
 import type { ActionDefinition } from '../types/game';
-import type { ArenaLayout, BattleEvent, BattleResult, BattleView, ProjectileView } from '../types/battle';
+import type { ArenaLayout, BattleEvent, BattleResult, BattleView, ConsumableBag, ProjectileView } from '../types/battle';
 import { CameraController } from './camera';
 import { calcDamage } from './damage';
 import type { Button, Input } from './input';
@@ -50,8 +50,10 @@ export class Battle {
   private killRewarded = false;
   /** 結果画面でリトライが押された（main が新しい Battle を作る） */
   retryRequested = false;
+  private readonly bag: ConsumableBag | null;
 
-  constructor() {
+  constructor(bag: ConsumableBag | null = null) {
+    this.bag = bag;
     this.player = new Player(BALANCE.playerGrowth[0], this.arena.playerStart);
     this.boss = new BossNenookina(this.arena);
     this.camera = new CameraController(Math.PI);
@@ -104,6 +106,7 @@ export class Battle {
 
     // ロックオン操作
     if (this.result === 'playing' && player.alive) this.handleLockInput(pressed);
+    if (this.result === 'playing' && player.alive && pressed.has('item')) this.useConsumable();
     this.lockOn.update(dt, player.pos, this.camera.viewYaw, this.candidates(), this.arena);
 
     if (this.hitStop > 0) {
@@ -150,6 +153,21 @@ export class Battle {
     }
     if (pressed.has('switchLeft')) this.lockOn.switchTarget(-1, this.time, from, this.candidates());
     if (pressed.has('switchRight')) this.lockOn.switchTarget(1, this.time, from, this.candidates());
+  }
+
+  /** 白露の雫: 最大HPの割合だけ即座に回復する（docs/spec.md 9.1。使用の硬直はなし） */
+  private useConsumable(): void {
+    const player = this.player;
+    if (!this.bag) return;
+    if (player.state.hp >= player.state.stats.maxHp) return;
+    const ratio = this.bag.use();
+    if (ratio === null) {
+      this.emit({ type: 'item_none' });
+      return;
+    }
+    const before = player.state.hp;
+    player.state.hp = Math.min(player.state.stats.maxHp, before + Math.round(player.state.stats.maxHp * ratio));
+    this.emit({ type: 'item_used', name: this.bag.name, amount: player.state.hp - before, position: { ...player.pos } });
   }
 
   // --------------------------------------------------------------------------
@@ -332,6 +350,7 @@ export class Battle {
       telegraphs: this.boss.telegraphs(),
       camera: this.camera.pose(),
       slowMotion: this.slowTimer > 0,
+      consumable: this.bag ? { name: this.bag.name, count: this.bag.count() } : null,
     };
   }
 }

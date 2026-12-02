@@ -208,6 +208,16 @@ export interface BattleView {
   readonly camera: CameraPose;
   /** ジャスト回避のスロー中 */
   readonly slowMotion: boolean;
+  /** 戦闘中に使える回復アイテム（白露の雫）。持ち物と結びついていなければ null */
+  readonly consumable: { readonly name: string; readonly count: number } | null;
+}
+
+/** 戦闘から使う回復アイテムの袋（持ち物は物語側の StoryProgress が持つ） */
+export interface ConsumableBag {
+  readonly name: string;
+  count(): number;
+  /** 1つ使う。使えたら回復する割合（最大HPに対する比）を返し、なければ null */
+  use(): number | null;
 }
 
 // ============================================================================
@@ -239,4 +249,6 @@ export type BattleEvent =
       readonly display: 'cry' | 'speech';
     }
   | { readonly type: 'lock_on'; readonly targetId: string | null }
+  | { readonly type: 'item_used'; readonly name: string; readonly amount: number; readonly position: Vec3 }
+  | { readonly type: 'item_none' }
   | { readonly type: 'result'; readonly result: Exclude<BattleResult, 'playing'> };

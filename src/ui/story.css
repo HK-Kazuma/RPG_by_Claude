@@ -404,3 +404,6 @@
 
 /* 浄化済みの土地は彩度が落ちる（伏線F01の演出。flag.ch1.beaconLit） */
 .game-canvas.purified { filter: saturate(0.45) brightness(1.04); transition: filter 3s; }
+
+/* フィールド（3D）の上で会話・石碑を出すとき: 2D の背景は敷かず、少し暗くするだけ */
+.story-backdrop.field { background: rgba(6, 10, 14, 0.35); }

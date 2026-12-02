@@ -1,0 +1,82 @@
+/* フィールド（謎解き）の HUD。戦闘の HUD（hud.css）と同じ縁取り文字の書式 */
+.field-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif;
+  color: #f4ecd8;
+  text-shadow: 0 0.25cqh 0 #000, 0 0 0.6cqh #000;
+  font-size: 3.4cqh;
+  user-select: none;
+  overflow: hidden;
+}
+.field-hud.hidden-all { display: none; }
+
+.field-objective {
+  position: absolute;
+  left: 2cqw;
+  top: 3cqh;
+  padding: 0.8cqh 1.6cqh;
+  background: linear-gradient(180deg, rgba(14, 18, 36, 0.7), rgba(8, 10, 22, 0.5));
+  border: 0.35cqh solid rgba(160, 190, 230, 0.45);
+  border-radius: 1cqh;
+  font-size: 3cqh;
+}
+.field-objective b { color: #ffd98a; margin-right: 1cqw; letter-spacing: 0.2em; }
+
+.field-prompt {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  padding: 0.5cqh 1.2cqh;
+  background: rgba(8, 10, 22, 0.72);
+  border: 0.3cqh solid rgba(255, 217, 138, 0.7);
+  border-radius: 0.8cqh;
+  font-size: 2.9cqh;
+  display: none;
+}
+.field-prompt .key {
+  display: inline-block;
+  min-width: 2.6cqh;
+  margin-right: 0.8cqh;
+  padding: 0 0.6cqh;
+  border-radius: 0.5cqh;
+  background: #ffd98a;
+  color: #1a1408;
+  text-shadow: none;
+  text-align: center;
+  font-weight: bold;
+}
+
+.field-subtitle {
+  position: absolute;
+  left: 50%;
+  bottom: 12cqh;
+  transform: translateX(-50%);
+  max-width: 76cqw;
+  padding: 1.2cqh 2.4cqh;
+  background: rgba(8, 10, 22, 0.66);
+  border-radius: 1cqh;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.25s;
+  white-space: pre-line;
+}
+.field-subtitle.show { opacity: 1; }
+.field-subtitle .speaker { display: block; font-size: 2.6cqh; color: #ffd98a; margin-bottom: 0.4cqh; }
+.field-subtitle .text { font-size: 3.4cqh; }
+
+.field-controls {
+  position: absolute;
+  left: 2cqw;
+  bottom: 2cqh;
+  font-size: 2.2cqh;
+  color: rgba(244, 236, 216, 0.85);
+}
+
+.field-fade {
+  position: absolute;
+  inset: 0;
+  background: #0a1210;
+  opacity: 0;
+}

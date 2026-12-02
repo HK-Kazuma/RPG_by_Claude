@@ -13,7 +13,13 @@ export type Button =
   | 'lockOn'
   | 'switchLeft'
   | 'switchRight'
-  | 'retry';
+  | 'retry'
+  /** フィールドで調べる（石碑・苔の葉） */
+  | 'interact'
+  /** フィールドで栞にヒントを聞く */
+  | 'hint'
+  /** 白露の雫を使う */
+  | 'item';
 
 const KEY_MAP: Readonly<Record<string, Button>> = {
   KeyJ: 'attack',
@@ -32,6 +38,10 @@ const KEY_MAP: Readonly<Record<string, Button>> = {
   KeyQ: 'switchLeft',
   KeyE: 'switchRight',
   Enter: 'retry',
+  KeyF: 'interact',
+  KeyH: 'hint',
+  Digit4: 'item',
+  KeyP: 'item',
 };
 
 /** 標準マッピングのゲームパッドのボタン番号 */
@@ -44,6 +54,9 @@ const PAD_MAP: readonly (readonly [number, Button])[] = [
   [5, 'bolt'], // RB
   [11, 'lockOn'], // R3
   [9, 'retry'], // Start
+  [12, 'interact'], // 十字↑
+  [13, 'hint'], // 十字↓
+  [14, 'item'], // 十字←
 ];
 
 const STICK_DEADZONE = 0.2;
