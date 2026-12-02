@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "0.1-draft",
+  "note": "謎解き仕様の構造化版。docs/story/puzzles.md と同時に更新すること。型は docs/spec.md 確定後に合わせる。",
+  "hintPolicy": {
+    "speaker": "npc.shiori",
+    "stages": [
+      { "stage": 1, "afterSeconds": 90, "orFailures": null },
+      { "stage": 2, "afterSeconds": 180, "orFailures": 2 },
+      { "stage": 3, "afterSeconds": 300, "orFailures": 4 }
+    ]
+  },
+  "puzzles": [
+    {
+      "id": "puzzle.ch1.root_water",
+      "chapter": 1,
+      "areaId": "area.midori_valley",
+      "name": "根に水を還す",
+      "requiredAbilities": ["attack", "pickup_throw"],
+      "steles": [
+        { "id": "stele.ch1.root", "name": "根の碑", "mirrored": false,
+          "text": "水は低きを求め、根は渇きの底に眠る。\n濡れた苔は今の道、乾いた苔はかつての道。\nかつての道を、ふたたび満たせ。" }
+      ],
+      "elements": [
+        { "id": "gate_a", "type": "sluice_gate", "initial": "open", "interact": "attack_toggle", "leadsTo": "waterfall" },
+        { "id": "gate_b", "type": "sluice_gate", "initial": "closed", "interact": "attack_toggle", "leadsTo": "lower_terrace", "decoy": true },
+        { "id": "gate_c", "type": "sluice_gate", "initial": "closed", "interact": "attack_toggle", "leadsTo": "old_channel" },
+        { "id": "old_channel", "type": "channel", "visual": "dry_pale_moss", "blockedBy": "fallen_log" },
+        { "id": "fallen_log", "type": "hanging_obstacle", "initial": "hanging", "interact": "attack_cut_vine", "afterInteract": "dropped" },
+        { "id": "moss_leaf", "type": "throwable", "purpose": "show_water_flow_direction" },
+        { "id": "great_root", "type": "goal", "onSolved": "raise_root_open_path" }
+      ],
+      "solution": {
+        "type": "state",
+        "conditions": { "gate_a": "closed", "gate_b": "closed", "gate_c": "open", "fallen_log": "dropped" },
+        "orderMatters": false
+      },
+      "failures": [
+        { "when": { "gate_b": "open" }, "result": "flood_lower_terrace", "effect": "push_player_to_checkpoint", "damage": 0, "autoReset": ["gate_b"] },
+        { "when": { "gate_a": "open", "gate_c": "open" }, "result": "insufficient_water", "effect": "root_twitch_only" },
+        { "when": { "gate_c": "open", "fallen_log": "hanging" }, "result": "water_dammed", "effect": "leaves_pile_up_at_log" }
+      ],
+      "hints": [
+        { "stage": 1, "text": "葉っぱを水に流したら、どっちへ行くか分かるかも。" },
+        { "stage": 2, "text": "苔の色、場所によって違うね。白っぽく乾いてるところは昔の水の道なのかな。" },
+        { "stage": 3, "text": "今の水は滝に逃げちゃってる。乾いた道をたどった先に、何かが詰まってない？" }
+      ],
+      "onSolvedEvents": [
+        { "type": "cutscene", "id": "ev.ch1.root_rises", "notes": "洞に丸まって眠る小さな影を約1秒映す。カメラは寄せない（伏線F06）" },
+        { "type": "sfx", "id": "sfx.lullaby_humming", "notes": "ヨルの子守歌のメロディのみ" }
+      ],
+      "foreshadowing": ["F06"]
+    },
+    {
+      "id": "puzzle.ch2.sundial",
+      "chapter": 2,
+      "areaId": "area.harna_sunken_city",
+      "name": "影の日時計",
+      "requiredAbilities": ["lift_carry"],
+      "steles": [
+        { "id": "stele.ch2.prayer", "name": "祈りの碑", "mirrored": false,
+          "text": "巫女は眠り鳥の刻に祈る。\n柱の影が眠り鳥を指すとき、門は砂を吐き、道をひらく。" },
+        { "id": "mural.ch2.north", "name": "鳥の壁画", "type": "mural",
+          "text": "二羽の鳥。一羽は翼を広げて飛び、もう一羽は翼をたたみ、首を背にうずめている。下に「眠り鳥」の絵文字。" },
+        { "id": "mural.ch2.east", "name": "陽の壁画", "type": "mural",
+          "text": "円盤に立つ柱。片側に太陽、反対側に長い影。" },
+        { "id": "mural.ch2.west", "name": "灯守りの壁画", "type": "mural", "requiredForSolution": false,
+          "text": "夜空と月の下、ランタンを掲げた人物が都を白く塗りつぶしていく。", "foreshadowing": ["F08", "F09"] }
+      ],
+      "elements": [
+        { "id": "gnomon", "type": "sundial_gnomon" },
+        { "id": "dial_marks", "type": "sundial_marks", "clockwise": ["open_flower", "running_beast", "tall_tower", "sinking_boat", "flying_bird", "sleeping_bird"] },
+        { "id": "lamp_sockets", "type": "lamp_socket_ring", "count": 6, "placement": "opposite_each_mark" },
+        { "id": "guiding_lamp", "type": "carryable_light_source" },
+        { "id": "temple_gate", "type": "goal", "onSolved": "gate_spits_sand_opens" },
+        { "id": "plaza_sand", "type": "rising_sand", "maxSeconds": 120, "effect": "slow_movement", "resetWhen": "lamp_removed" }
+      ],
+      "rules": {
+        "shadowDirection": "opposite_of_light",
+        "note": "灯を置いた受け台の真向かいの刻印を影が指す。6方向の離散判定で十分。"
+      },
+      "solution": {
+        "type": "placement",
+        "object": "guiding_lamp",
+        "target": "lamp_sockets.opposite_of.sleeping_bird",
+        "resolvedSocketOutsideMark": "tall_tower",
+        "shadowPointsTo": "sleeping_bird"
+      },
+      "failures": [
+        { "when": "lamp_in_other_socket", "result": "sand_geyser", "effect": "spawn_enemies", "enemyId": "enemy.sand_eel", "count": 2, "resetWhen": ["enemies_defeated", "lamp_moved"] }
+      ],
+      "camera": { "topDownToggleNear": "dial_marks" },
+      "visual": { "shadowColor": "deep_purple_flat" },
+      "hints": [
+        { "stage": 1, "text": "この世界って、影ができないんだよね。……あれ、じゃあ日時計って何のためにあるんだろう？" },
+        { "stage": 2, "text": "眠ってる鳥と飛んでる鳥、壁画では違う形だったよ。影は光の反対に伸びるって絵もあったね。" },
+        { "stage": 3, "text": "影に眠り鳥を指させたいなら、灯は眠り鳥のちょうど向かい側に置けばいいんじゃないかな。" }
+      ],
+      "foreshadowing": ["F08", "F09"]
+    },
+    {
+      "id": "puzzle.ch3.mirror_lake",
+      "chapter": 3,
+      "areaId": "area.mirror_lake_cathedral",
+      "name": "表に橋なく、裏に橋あり",
+      "requiredAbilities": ["jump", "urabi_toggle"],
+      "abilityGrantedOnEnter": "urabi_toggle",
+      "steles": [
+        { "id": "stele.ch3.mirror", "name": "水鏡の碑", "mirrored": true, "readableVia": "lake_reflection",
+          "text": "表に橋なく、裏に橋あり。\nされど裏を見る者は、表を失う。\n門は表に、鍵は裏に。二つの世界を跳べ。" }
+      ],
+      "worldLayers": {
+        "omote": { "solidPlatforms": "omote", "enemiesAppearAs": "beast", "enemyVoice": "cry" },
+        "ura": { "solidPlatforms": "ura", "enemiesAppearAs": "human", "enemyVoice": "speech", "hostile": false }
+      },
+      "urabiGauge": { "maxSeconds": 20, "drainWhile": "ura", "regenWhile": "omote", "onEmpty": "force_omote" },
+      "sections": [
+        { "id": "s1_shore", "omote": ["pier_partial"], "ura": ["pier_reflection_end"], "tutorial": true },
+        { "id": "s2_belfry", "omote": ["stone_1", "stone_3", "stone_5"], "ura": ["stone_2", "stone_4"], "pattern": "alternate_midair" },
+        { "id": "s3_gate", "omote": ["cathedral_gate"], "ura": ["gate_lever"], "sequence": ["ura:pull gate_lever", "omote:pass cathedral_gate"] }
+      ],
+      "overlook": { "id": "shore_overlook", "purpose": "compare_real_and_reflected_platforms" },
+      "solution": { "type": "reach", "target": "cathedral_entrance" },
+      "failures": [
+        { "when": "fall_into_lake", "effect": "respawn_last_platform", "damage": "small" }
+      ],
+      "hints": [
+        { "stage": 1, "text": "あの石碑、文字が逆さま……水に映したら読めるかも。" },
+        { "stage": 2, "text": "……見晴らし台から見てみたら？ 本物の石と、映ってる石、並びがずれてる。" },
+        { "stage": 3, "text": "……その灯は、あまり使わないほうがいいよ。でも、門の鍵は向こう側にしかないみたい。" }
+      ],
+      "ambientLines": [
+        { "layer": "ura", "speaker": "npc.yoru_people", "text": "灯守りだ……" },
+        { "layer": "ura", "speaker": "npc.yoru_people", "text": "また消されるの？" },
+        { "layer": "ura", "speaker": "npc.yoru_people", "type": "song", "text": "ねむれ ねむれ 根のしたで／かぜが すなを はこぶまで／みなもに うつる ひかりのこ／ほしが ひとつ ともるまで" }
+      ],
+      "foreshadowing": ["F05", "F10"]
+    },
+    {
+      "id": "puzzle.ch4.bestiary_names",
+      "chapter": 4,
+      "areaId": "area.white_canopy",
+      "name": "目録の欠落",
+      "requiredAbilities": ["urabi_toggle", "urabi_beam"],
+      "steles": [
+        { "id": "stele.ch4.bestiary", "name": "目録の碑", "mirrored": false,
+          "text": "白き目録は名を奪い、記録に変える。\n名を呼び戻すは、眠りの歌のみ。\n根に眠り、風に運ばれ、水面に映り、星に灯れ。" }
+      ],
+      "elements": [
+        { "id": "rotating_disk", "type": "rotating_platform", "initialPeriodSeconds": 12, "slowdownPerFailure": 1.5 },
+        { "id": "recall_stand", "type": "player_anchor", "playerLocked": true },
+        { "id": "specimen_a", "type": "specimen", "overwrittenName": "苔影", "trueName": "ネム", "trace": "moss_at_feet",
+          "bestiaryText": "苔の谷に湧いた影獣。湿った根の下を好む。浄化済み" },
+        { "id": "specimen_b", "type": "specimen", "overwrittenName": "砂影", "trueName": "カザ", "trace": "sand_on_shoulders",
+          "bestiaryText": "沈砂都に湧いた影獣。砂嵐とともに現れる。浄化済み" },
+        { "id": "specimen_c", "type": "specimen", "overwrittenName": "霧影", "trueName": "ミナモ", "trace": "dripping_water",
+          "bestiaryText": "鏡湖に湧いた影獣。水面に姿が映らない。浄化済み" },
+        { "id": "specimen_d", "type": "specimen", "overwrittenName": "星影", "trueName": "ホシ", "trace": "twinkling_light_on_chest",
+          "bestiaryText": "出現記録なし。分類不能" }
+      ],
+      "bestiaryUrabiReveal": true,
+      "solution": {
+        "type": "sequence",
+        "action": "urabi_beam_on_specimen",
+        "order": ["specimen_a", "specimen_b", "specimen_c", "specimen_d"]
+      },
+      "failures": [
+        { "when": "wrong_order", "effect": "re_whiten_recalled", "spawn": { "enemyId": "enemy.white_soldier", "count": 2 }, "then": "disk_slowdown" }
+      ],
+      "hints": [
+        { "stage": 1, "text": "目録、裏灯で見てみて。名前が……透けてる。" },
+        { "stage": 2, "text": "苔、砂、水、光。あの子たち、それぞれの場所のしるしを残してる。" },
+        { "stage": 3, "text": "湖で聞いたあの歌、覚えてる？ 根、風、水面、星。" }
+      ],
+      "onSolvedEvents": [
+        { "type": "dialogue", "speaker": "npc.hoshi", "text": "ねえ、灯守りさん。夜ってなあに？", "foreshadowing": ["F04"] },
+        { "type": "open", "target": "door.white_mother" }
+      ],
+      "foreshadowing": ["F01", "F04"]
+    }
+  ]
+}
