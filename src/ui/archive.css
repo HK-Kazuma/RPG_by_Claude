@@ -1,0 +1,128 @@
+/* 記録（アーカイブ）画面: 白い紙の帳面。HUD と同じコンテナ単位 */
+.archive {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 4, 10, 0.66);
+  pointer-events: auto;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+  z-index: 8;
+}
+.archive.show { display: flex; animation: fade-in 0.25s; }
+.archive-book {
+  width: 90cqw;
+  height: 86cqh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 2cqh 2.4cqw 1.6cqh;
+  color: #2c2a26;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 5.4cqh, rgba(120, 110, 90, 0.08) 5.4cqh 5.6cqh),
+    linear-gradient(180deg, #f8f5ec, #ece7d9);
+  border: 0.5cqh solid #3a3426;
+  border-radius: 1cqh;
+  box-shadow: 0 1.5cqh 4cqh rgba(0, 0, 0, 0.6), inset 0 0 0 0.6cqh #f8f5ec, inset 0 0 0 0.8cqh #c9bfa5;
+}
+.archive-head { display: flex; align-items: baseline; gap: 2cqw; }
+.archive-title { font-size: 4.6cqh; letter-spacing: 0.5em; }
+.archive-help { flex: 1; font-size: 2.2cqh; color: #7a7262; font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; }
+.archive-close {
+  cursor: pointer;
+  font: inherit;
+  font-size: 2.6cqh;
+  background: none;
+  border: 0.3cqh solid #6a604c;
+  border-radius: 0.6cqh;
+  padding: 0.3cqh 1.4cqw;
+  color: #3a3426;
+}
+.archive-tabs { display: flex; gap: 0.6cqw; margin: 1.4cqh 0 1cqh; border-bottom: 0.3cqh solid #b8ad92; }
+.archive-tab {
+  position: relative;
+  cursor: pointer;
+  font-size: 3cqh;
+  letter-spacing: 0.15em;
+  padding: 0.6cqh 1.6cqw;
+  border-radius: 0.8cqh 0.8cqh 0 0;
+  color: #7a7262;
+}
+.archive-tab.selected { background: #3a3426; color: #f8f5ec; }
+.archive-tab.has-new::after, .archive-item.new::after {
+  content: '';
+  position: absolute;
+  right: 0.4cqw;
+  top: 0.6cqh;
+  width: 1.2cqh;
+  height: 1.2cqh;
+  border-radius: 50%;
+  background: #d8902a;
+}
+.archive-body { flex: 1; display: flex; gap: 2cqw; min-height: 0; }
+.archive-list {
+  width: 30cqw;
+  overflow-y: auto;
+  padding-right: 0.6cqw;
+  scrollbar-width: thin;
+}
+.archive-item {
+  position: relative;
+  cursor: pointer;
+  font-size: 3cqh;
+  padding: 0.6cqh 1.2cqw;
+  border-radius: 0.6cqh;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.archive-item.selected { background: rgba(58, 52, 38, 0.14); outline: 0.25cqh solid #8a7d60; }
+.archive-item.locked { color: #a49c8a; }
+.archive-detail {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.4cqh 1cqw 1cqh;
+  border-left: 0.3cqh dashed #c9bfa5;
+}
+.archive-detail h3 { font-size: 4cqh; margin: 0 0 0.6cqh; letter-spacing: 0.1em; font-weight: normal; }
+.archive-meta { font-size: 2.4cqh; color: #7a7262; margin-bottom: 1.6cqh; font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; }
+.archive-text { font-size: 3.2cqh; line-height: 1.9; white-space: pre-line; }
+.archive-quote {
+  font-size: 3cqh;
+  line-height: 1.8;
+  margin: 1.4cqh 0;
+  padding: 1.2cqh 1.6cqw;
+  color: #dfe6ff;
+  background: linear-gradient(180deg, #070a1c, #121a3a);
+  border-radius: 0.6cqh;
+  white-space: pre-line;
+}
+.archive-appended { margin-top: 1.4cqh; font-family: 'Courier New', 'Osaka-Mono', monospace; font-size: 2.6cqh; color: #5a6470; }
+.archive-truename {
+  position: absolute;
+  right: 2cqw;
+  top: 0;
+  font-size: 6cqh;
+  letter-spacing: 0.4em;
+  color: rgba(40, 60, 120, 0.18);
+  pointer-events: none;
+}
+.archive-stele {
+  writing-mode: vertical-rl;
+  height: 40cqh;
+  font-size: 3.4cqh;
+  line-height: 2;
+  letter-spacing: 0.2em;
+  white-space: pre-line;
+  padding: 1.6cqh 1.4cqw;
+  margin: 0 0 1.4cqh;
+  background: linear-gradient(180deg, #6b6f69, #4b4f4a);
+  color: #262825;
+  text-shadow: 0 0.2cqh 0 rgba(255, 255, 255, 0.2);
+  border-radius: 1cqh;
+  display: inline-block;
+}
+.archive-stele.mirrored { transform: scaleX(-1); }
+.archive-empty { font-size: 3cqh; color: #9a927e; padding: 2cqh 1cqw; }
+.archive-detail-wrap { position: relative; }

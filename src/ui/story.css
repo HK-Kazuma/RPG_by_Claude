@@ -1,0 +1,406 @@
+/*
+ * 物語 UI（会話ウィンドウ・石碑調査モーダル・記録画面・タイトル・章の終わり）。
+ * HUD と同じく #app のコンテナ単位（cqh / cqw）で大きさを決める。
+ */
+.story {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', serif;
+  color: #f4ecd8;
+  user-select: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.story .active { pointer-events: auto; }
+
+/* ---------------------------------------------------------------- 背景 */
+.story-backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s;
+  background: #0b0d16;
+}
+.story-backdrop.show { opacity: 1; }
+.story-backdrop::before,
+.story-backdrop::after { content: ''; position: absolute; }
+
+/* 灯ノ里: 白い天蓋の下。影のない、均一な明るさ */
+.story-backdrop.village {
+  background: linear-gradient(180deg, #f4f2ec 0%, #e7e3d8 55%, #b9b6a5 56%, #8f8d7c 100%);
+}
+.story-backdrop.village::before {
+  left: 8%; right: 8%; bottom: 44%; height: 16%;
+  background: #cfcabb;
+  clip-path: polygon(0 100%, 0 45%, 9% 10%, 18% 45%, 18% 100%, 30% 100%, 30% 55%, 41% 0, 52% 55%, 52% 100%, 66% 100%, 66% 40%, 76% 8%, 86% 40%, 86% 100%, 100% 100%);
+}
+.story-backdrop.village::after {
+  left: 44%; bottom: 44%; width: 12%; height: 30%;
+  background: linear-gradient(180deg, #fffefa, #e8e4d6);
+  clip-path: polygon(50% 0, 100% 22%, 88% 22%, 88% 100%, 12% 100%, 12% 22%, 0 22%);
+}
+
+/* 苔の谷: 深い緑と、涸れかけた水 */
+.story-backdrop.valley {
+  background:
+    radial-gradient(ellipse 60% 30% at 50% 78%, rgba(150, 200, 170, 0.25), transparent 70%),
+    linear-gradient(180deg, #d9e0d4 0%, #7a9a74 30%, #2f5a36 60%, #183223 100%);
+}
+.story-backdrop.valley::before {
+  left: 0; right: 0; bottom: 0; height: 48%;
+  background: #1b3a26;
+  clip-path: polygon(0 30%, 14% 12%, 26% 34%, 40% 8%, 55% 30%, 68% 6%, 82% 28%, 100% 10%, 100% 100%, 0 100%);
+}
+.story-backdrop.valley::after {
+  left: 30%; right: 30%; bottom: 0; height: 18%;
+  background: linear-gradient(180deg, rgba(160, 200, 200, 0.35), rgba(110, 150, 140, 0.15));
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+}
+
+/* 大根: 持ち上がる根 */
+.story-backdrop.root {
+  background:
+    radial-gradient(ellipse 18% 14% at 50% 62%, #050806 60%, transparent 62%),
+    linear-gradient(180deg, #9db394 0%, #3d5a3a 45%, #22301f 100%);
+}
+.story-backdrop.root::before {
+  left: 18%; right: 18%; top: 30%; height: 46%;
+  background: linear-gradient(180deg, #5a4a34, #3a2e1f);
+  clip-path: polygon(0 100%, 10% 40%, 26% 22%, 40% 30%, 50% 0, 60% 30%, 74% 22%, 90% 40%, 100% 100%, 78% 100%, 66% 55%, 50% 48%, 34% 55%, 22% 100%);
+}
+.story-backdrop.root::after {
+  left: 0; right: 0; bottom: 0; height: 14%;
+  background: linear-gradient(180deg, rgba(150, 210, 220, 0.5), rgba(60, 110, 120, 0.4));
+}
+
+/* 灯台: 白い光の柱 */
+.story-backdrop.beacon {
+  background: linear-gradient(180deg, #f3f1ea 0%, #d6d7cc 50%, #6f7d68 51%, #3b4636 100%);
+}
+.story-backdrop.beacon::before {
+  left: 46%; width: 8%; top: 0; bottom: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  filter: blur(0.4cqh);
+  animation: beacon-pulse 3s ease-in-out infinite;
+}
+.story-backdrop.beacon::after {
+  left: 47.5%; width: 5%; bottom: 30%; height: 24%;
+  background: linear-gradient(180deg, #e9e6da, #a9a796);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+}
+@keyframes beacon-pulse { 50% { opacity: 0.7; } }
+
+/* 3D のアリーナをそのまま見せるときは、下側だけ少し暗くして文字を読みやすくする */
+.story-backdrop.arena {
+  background: linear-gradient(180deg, transparent 55%, rgba(4, 6, 14, 0.55) 100%);
+}
+
+/* 真実の断片の映像: 暗い空と星（この世界の人は知らない景色） */
+.story-vision {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.9s;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 27% 42%, #dfe8ff, transparent),
+    radial-gradient(1.4px 1.4px at 44% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 63% 30%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 78% 14%, #e8eeff, transparent),
+    radial-gradient(1px 1px at 88% 46%, #fff, transparent),
+    radial-gradient(1px 1px at 8% 58%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 55% 52%, #f0f4ff, transparent),
+    radial-gradient(ellipse 30% 14% at 50% 92%, #0d140d, transparent 70%),
+    linear-gradient(180deg, #03040c 0%, #0b1230 70%, #101a2a 100%);
+}
+.story-vision.show { opacity: 1; }
+.story-vision::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.6));
+  animation: vision-breathe 4s ease-in-out infinite;
+}
+@keyframes vision-breathe { 50% { opacity: 0.6; } }
+.vision-text {
+  position: relative;
+  z-index: 1;
+  max-width: 70cqw;
+  font-size: 4.6cqh;
+  line-height: 1.9;
+  letter-spacing: 0.12em;
+  text-align: center;
+  white-space: pre-line;
+  color: #e6ecff;
+  text-shadow: 0 0 1.2cqh rgba(140, 170, 255, 0.6);
+}
+
+/* ---------------------------------------------------------------- 場所の見出し */
+.story-location {
+  position: absolute;
+  left: 4cqw;
+  top: 5cqh;
+  padding: 0.8cqh 2.4cqw 0.8cqh 1.4cqw;
+  font-size: 3.6cqh;
+  letter-spacing: 0.25em;
+  color: #fff8e6;
+  text-shadow: 0 0.25cqh 0 #000, 0 0 0.8cqh #000;
+  border-left: 0.5cqh solid #ffd98a;
+  background: linear-gradient(90deg, rgba(10, 12, 24, 0.7), transparent);
+  opacity: 0;
+  transform: translateX(-2cqw);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.story-location.show { opacity: 1; transform: none; }
+
+/* ---------------------------------------------------------------- 会話ウィンドウ */
+.dialogue {
+  position: absolute;
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 3.5cqh;
+  min-height: 21cqh;
+  padding: 2.6cqh 3cqw 3cqh;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(14, 18, 38, 0.9), rgba(6, 8, 20, 0.86));
+  border: 0.4cqh solid rgba(200, 214, 240, 0.75);
+  outline: 0.25cqh solid rgba(10, 12, 24, 0.9);
+  border-radius: 1.2cqh;
+  box-shadow: 0 0.8cqh 2cqh rgba(0, 0, 0, 0.5), inset 0 0 0 0.35cqh rgba(255, 255, 255, 0.06);
+  opacity: 0;
+  transform: translateY(1.5cqh);
+  transition: opacity 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+.dialogue.show { opacity: 1; transform: none; }
+.dialogue-name {
+  position: absolute;
+  left: 2.2cqw;
+  top: -3.4cqh;
+  padding: 0.5cqh 2cqw;
+  font-size: 3.2cqh;
+  letter-spacing: 0.2em;
+  color: #ffd98a;
+  background: #0d1124;
+  border: 0.35cqh solid rgba(200, 214, 240, 0.75);
+  border-radius: 0.8cqh;
+  font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  font-weight: bold;
+}
+.dialogue-name:empty { display: none; }
+.dialogue-text {
+  font-size: 4.2cqh;
+  line-height: 1.65;
+  letter-spacing: 0.06em;
+  white-space: pre-line;
+  text-shadow: 0 0.2cqh 0 #000;
+  min-height: 13cqh;
+}
+.dialogue-next {
+  position: absolute;
+  right: 2.4cqw;
+  bottom: 1.2cqh;
+  font-size: 2.6cqh;
+  color: #ffd98a;
+  opacity: 0;
+}
+.dialogue.done .dialogue-next { opacity: 1; animation: next-bob 0.8s steps(2) infinite; }
+@keyframes next-bob { 50% { transform: translateY(0.5cqh); } }
+
+.dialogue.narration .dialogue-text { color: #e8e2d2; text-align: center; }
+.dialogue.thought .dialogue-text { color: #b9d2ff; }
+.dialogue.cry .dialogue-text { color: #c8f0b0; letter-spacing: 0.2em; }
+.dialogue.cry .dialogue-name { color: #c8f0b0; }
+
+/* 選択肢 */
+.dialogue-choices {
+  position: absolute;
+  right: 7cqw;
+  bottom: 29cqh;
+  min-width: 34cqw;
+  padding: 1.4cqh 1.6cqw;
+  background: rgba(8, 10, 24, 0.92);
+  border: 0.4cqh solid rgba(200, 214, 240, 0.75);
+  border-radius: 1cqh;
+  display: none;
+}
+.dialogue-choices.show { display: block; }
+.choice-prompt { font-size: 2.8cqh; color: #b7c3da; margin: 0 0 0.8cqh 0.6cqw; }
+.choice {
+  font-size: 3.8cqh;
+  padding: 0.6cqh 1cqw 0.6cqh 3.4cqw;
+  position: relative;
+  cursor: pointer;
+  border-radius: 0.6cqh;
+}
+.choice.selected { background: rgba(255, 217, 138, 0.14); color: #fff6dc; }
+.choice.selected::before {
+  content: '▶';
+  position: absolute;
+  left: 0.8cqw;
+  color: #ffd98a;
+  font-size: 2.8cqh;
+  top: 1.1cqh;
+}
+
+/* ---------------------------------------------------------------- 石碑調査モーダル */
+.stele-modal {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 4, 10, 0.62);
+}
+.stele-modal.show { display: flex; animation: fade-in 0.35s; }
+@keyframes fade-in { from { opacity: 0; } }
+.stele-stone {
+  position: relative;
+  width: 56cqw;
+  height: 78cqh;
+  box-sizing: border-box;
+  padding: 4cqh 4cqw 3cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(170, 172, 160, 0.35), transparent 60%),
+    radial-gradient(ellipse at 20% 15%, rgba(140, 170, 120, 0.35), transparent 40%),
+    radial-gradient(ellipse at 85% 90%, rgba(120, 150, 100, 0.3), transparent 45%),
+    repeating-linear-gradient(12deg, rgba(255, 255, 255, 0.025) 0 0.6cqh, transparent 0.6cqh 1.4cqh),
+    linear-gradient(180deg, #6b6f69, #4b4f4a 60%, #3c3f3b);
+  border-radius: 14cqw 14cqw 1.4cqh 1.4cqh / 9cqh 9cqh 1.4cqh 1.4cqh;
+  box-shadow: inset 0 0 3cqh rgba(0, 0, 0, 0.55), 0 1.5cqh 3cqh rgba(0, 0, 0, 0.6);
+  border: 0.5cqh solid #2c2e2b;
+}
+.stele-name {
+  font-size: 3.4cqh;
+  letter-spacing: 0.4em;
+  color: #e6e2d4;
+  text-shadow: 0 -0.2cqh 0 rgba(0, 0, 0, 0.6);
+}
+.stele-location { font-size: 2.4cqh; color: #c2c6bb; margin-top: 0.4cqh; letter-spacing: 0.1em; }
+.stele-text {
+  flex: 1;
+  margin: 2.4cqh 0 1.4cqh;
+  writing-mode: vertical-rl;
+  font-size: 4.4cqh;
+  line-height: 2;
+  letter-spacing: 0.22em;
+  white-space: pre-line;
+  /* 彫り込んだ文字 */
+  color: #1c1e1b;
+  text-shadow: 0 0.18cqh 0 rgba(255, 255, 255, 0.16);
+  transition: transform 0.6s;
+}
+.stele-text.mirrored { transform: scaleX(-1); }
+.stele-text .ch { opacity: 0; animation: carve-in 0.4s forwards; }
+.stele-text.revealed .ch { animation: none; opacity: 1; }
+@keyframes carve-in { to { opacity: 1; } }
+.stele-condition {
+  font-size: 2.6cqh;
+  line-height: 1.5;
+  color: #d8dccd;
+  text-align: center;
+  max-width: 44cqw;
+  font-style: italic;
+}
+.stele-buttons { display: flex; gap: 2cqw; margin-top: 1.6cqh; }
+.story-button {
+  pointer-events: auto;
+  cursor: pointer;
+  font: inherit;
+  font-size: 3cqh;
+  letter-spacing: 0.15em;
+  color: #f4ecd8;
+  background: rgba(10, 12, 26, 0.82);
+  border: 0.35cqh solid rgba(200, 214, 240, 0.7);
+  border-radius: 0.8cqh;
+  padding: 0.7cqh 2.4cqw;
+}
+.story-button:hover, .story-button.selected { background: rgba(60, 54, 30, 0.9); border-color: #ffd98a; color: #fff6dc; }
+
+/* ---------------------------------------------------------------- タイトル・章の終わり */
+.story-screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqh;
+  text-align: center;
+}
+.story-screen.show { display: flex; animation: fade-in 0.8s; }
+.story-screen.title {
+  background: linear-gradient(180deg, #f6f4ee 0%, #dedad0 60%, #b7b4a6 100%);
+  color: #2a2a33;
+  cursor: pointer;
+}
+.title-name { font-size: 9cqh; letter-spacing: 0.3em; text-shadow: 0 0.3cqh 0 rgba(255, 255, 255, 0.8); }
+.title-chapter { font-size: 3.6cqh; letter-spacing: 0.3em; color: #5a5a66; }
+.title-start { margin-top: 5cqh; font-size: 3.4cqh; letter-spacing: 0.2em; animation: blink 1.6s steps(2) infinite; }
+.title-note { font-size: 2.4cqh; color: #6a6a74; }
+@keyframes blink { 50% { opacity: 0.3; } }
+.story-screen.chapter-end { background: rgba(4, 6, 14, 0.78); }
+.chapter-end-title { font-size: 6.6cqh; letter-spacing: 0.3em; text-shadow: 0 0 1.5cqh rgba(255, 255, 255, 0.4); }
+.chapter-end-sub { font-size: 3.6cqh; letter-spacing: 0.4em; color: #c9c3b0; }
+.chapter-end-buttons { display: flex; gap: 2cqw; margin-top: 4cqh; }
+
+/* ---------------------------------------------------------------- 通知・記録ボタン */
+.story-toasts {
+  position: absolute;
+  right: 3cqw;
+  top: 20cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1cqh;
+}
+.story-toast {
+  font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  font-size: 3cqh;
+  padding: 0.8cqh 2cqw;
+  background: rgba(10, 12, 26, 0.85);
+  border-left: 0.6cqh solid #ffd98a;
+  border-radius: 0.6cqh;
+  text-shadow: 0 0.2cqh 0 #000;
+  animation: toast 3s forwards;
+}
+.story-toast.record { border-left-color: #9cc8ff; }
+@keyframes toast {
+  0% { opacity: 0; transform: translateX(2cqw); }
+  10%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+.archive-button {
+  position: absolute;
+  right: 2cqw;
+  top: 3cqh;
+  font-size: 2.8cqh;
+  padding: 0.5cqh 1.6cqw;
+  display: none;
+}
+.archive-button.show { display: block; }
+.archive-button.has-new::after {
+  content: '！';
+  position: absolute;
+  right: -1cqw;
+  top: -1.4cqh;
+  font-size: 2.4cqh;
+  color: #1a1a1a;
+  background: #ffd98a;
+  border-radius: 50%;
+  width: 3.2cqh;
+  height: 3.2cqh;
+  line-height: 3.2cqh;
+  text-align: center;
+  text-shadow: none;
+}
+
+/* 浄化済みの土地は彩度が落ちる（伏線F01の演出。flag.ch1.beaconLit） */
+.game-canvas.purified { filter: saturate(0.45) brightness(1.04); transition: filter 3s; }

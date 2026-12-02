@@ -353,6 +353,9 @@ locked → arrived → puzzle_solved → boss_defeated → fragment_obtained →
 | --- | --- | --- | --- |
 | `flag.truthRevealed` | boolean | 3章・ユウ撃破後の `postEvents` | UI文言差し替え（F01）、白露の雫の使用時テキスト（F02）、栞の台詞 |
 | `flag.ch1.beaconLit` | boolean | 1章の灯台点灯 | 苔の谷の彩度を下げる（`world-ui-dev`） |
+| `flag.ch1.askedAboutBeasts` | boolean | 1章・長老に影獣の鳴き声を尋ねる選択肢 | 記録画面（長老トウマ・手記）の文の差し替え |
+| `flag.ch1.answeredNight` | boolean | 1章・「夜ってなあに？」に「空が暗くなること」と答える | 記録画面（手記「夜ってなあに？」）の文の差し替え |
+| `flag.ch1.readHimoriStele` | boolean | 1章・灯守りの碑（任意）を読む | 記録画面（手記「削られた名前」）の解放 |
 | `flag.ch2.beaconLit` | boolean | 2章の灯台点灯 | 沈砂都を白く固める・砂嵐を止める |
 | `flag.ch3.beaconBroken` | boolean | 3章・ユウが灯台を砕く | 4章への光柱の出現 |
 | `flag.ch4.namesRecalled` | number（0〜4） | 4章で標本を1体呼び戻すごと | 呼び戻した数に応じて背景の子守歌を重ねる |
