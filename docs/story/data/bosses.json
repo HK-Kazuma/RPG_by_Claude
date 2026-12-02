@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "0.1-draft",
+  "note": "守護者（ボス）の行動と台詞。数値（HP・ダメージ）は game-architect が docs/spec.md で確定する。台詞の trigger は暫定の列挙値。",
+  "triggers": ["battle_start", "hp_below", "behavior", "player_low_hp", "defeat"],
+  "bosses": [
+    {
+      "id": "boss.nenookina",
+      "chapter": 1,
+      "name": "根の翁",
+      "title": "苔の谷の守護者",
+      "arena": "arena.great_root_hollow",
+      "behaviors": [
+        { "id": "guard_hollow", "type": "positional_constraint", "description": "背後の洞から一定距離以上離れない", "foreshadowing": "F06" },
+        { "id": "body_block", "type": "reaction", "description": "プレイヤーの攻撃や飛び道具が洞に向くと、自分の体で受け止める（被ダメージ増）", "foreshadowing": "F06" },
+        { "id": "root_sweep", "type": "attack", "description": "地面から根を突き出して横薙ぎ" },
+        { "id": "moss_spores", "type": "attack", "description": "胞子をまき散らし視界を緑に曇らせる" }
+      ],
+      "lines": [
+        { "trigger": "battle_start", "speaker": "boss.nenookina", "display": "cry", "text": "（低い唸り声）" },
+        { "trigger": "hp_below", "value": 0.5, "speaker": "boss.nenookina", "text": "……また、書き換えに来たのか", "foreshadowing": "F06" },
+        { "trigger": "defeat", "speaker": "boss.nenookina", "text": "……せめて、眠らせて……やってくれ" },
+        { "trigger": "defeat", "speaker": "npc.shiori", "text": "やったね！ 灯台はこの先だよ。" }
+      ],
+      "reward": { "fragment": "fragment_1", "vision": "星の浮かぶ暗い空の下、根の洞で眠る子どもたち" }
+    },
+    {
+      "id": "boss.sarana",
+      "chapter": 2,
+      "name": "砂時計の巫女サラナ",
+      "title": "沈砂都の守護者",
+      "arena": "arena.underground_temple",
+      "behaviors": [
+        { "id": "sand_rewind", "type": "special", "trigger": { "hp_below": 0.5 }, "uses": 1,
+          "description": "巨大な砂時計を反転し、自分のHPと戦場の配置を戦闘開始時に巻き戻す。プレイヤーのHPは巻き戻らない", "foreshadowing": "F07" },
+        { "id": "sand_blades", "type": "attack", "description": "砂の刃を扇状に飛ばす" },
+        { "id": "quicksand", "type": "attack", "description": "足元を流砂に変えて移動を遅くする" }
+      ],
+      "lines": [
+        { "trigger": "battle_start", "speaker": "boss.sarana", "text": "灯守り。……今度の子は、ずいぶん小さいのね" },
+        { "trigger": "behavior", "behaviorId": "sand_rewind", "speaker": "boss.sarana", "text": "……百十二回目", "foreshadowing": "F07" },
+        { "trigger": "player_low_hp", "speaker": "boss.sarana", "text": "帰りなさい。あなたも、白く塞がれる前に" , "foreshadowing": "F02" },
+        { "trigger": "defeat", "speaker": "boss.sarana", "text": "次の灯守りは、来ないといいね" }
+      ],
+      "reward": { "fragment": "fragment_2", "vision": "ランタンを持った少年／少女が灯台に灯をともし、背後で黒い人影たちが白く消えていく" },
+      "postEvents": [
+        { "type": "bestiary_entry_append", "target": "boss.sarana", "text": "観測対象：守護者・個体番号 2" }
+      ]
+    },
+    {
+      "id": "boss.yuu",
+      "chapter": 3,
+      "name": "ユウ",
+      "title": "影をまとう剣士／111人目の灯守り",
+      "arena": "arena.cathedral_nave",
+      "motionSet": "player",
+      "behaviors": [
+        { "id": "mirror_moves", "type": "moveset", "description": "プレイヤーと同じ回避ロール・ランタン振り攻撃を使う", "foreshadowing": "F09" },
+        { "id": "urabi_shift", "type": "special", "description": "自分も表／裏を切り替える。プレイヤーと違う層にいる間は攻撃が当たらない" }
+      ],
+      "lines": [
+        { "trigger": "battle_start", "speaker": "boss.yuu", "text": "その灯、まだ白いんだね" },
+        { "trigger": "hp_below", "value": 0.7, "speaker": "npc.shiori", "text": "対象は欠陥個体。速やかに上書きして", "foreshadowing": "F10" },
+        { "trigger": "hp_below", "value": 0.69, "speaker": "boss.yuu", "text": "その鳥の声、ちゃんと聞いたことある？", "foreshadowing": "F10" },
+        { "trigger": "hp_below", "value": 0.3, "speaker": "boss.yuu", "text": "僕は百十一番目。君は……百十二番目かな", "foreshadowing": "F07" },
+        { "trigger": "defeat", "speaker": "boss.yuu", "text": "全部、照らしてあげる。君の灯で、裏側から" }
+      ],
+      "reward": { "fragment": "fragment_3", "vision": "ヨルという世界、天蓋の到来、清書、そして111人の灯守り" },
+      "postEvents": [
+        { "type": "dialogue", "speaker": "npc.shiori", "text": "規定手順。灯台への点灯を実行" },
+        { "type": "cutscene", "id": "ev.ch3.yuu_breaks_beacon" },
+        { "type": "set_flag", "flag": "flag.truthRevealed", "value": true }
+      ]
+    },
+    {
+      "id": "boss.white_mother",
+      "chapter": 4,
+      "name": "白の母",
+      "title": "天蓋の観測者",
+      "arena": "arena.canopy_core",
+      "phases": [
+        { "phase": 1, "hpRange": [1.0, 0.6], "description": "女神の姿。白い光線と、地面を白く塗る範囲攻撃" },
+        { "phase": 2, "hpRange": [0.6, 0.2], "description": "リオの攻撃モーションを使う。プレイヤーのHPゲージ上に「浄化中」と表示", "uiOverride": { "key": "ui.playerHpLabel", "text": "浄化中" } },
+        { "phase": 3, "hpRange": [0.2, 0.0], "description": "栞がページを破り、裏灯が『夜の灯』に変化。呼び戻した4人が背景で子守歌を歌う", "grantAbility": "night_lamp", "foreshadowing": "F10" }
+      ],
+      "lines": [
+        { "trigger": "battle_start", "speaker": "boss.white_mother", "text": "おかえりなさい、百十二番目の筆。よく書いてくれました" },
+        { "trigger": "hp_below", "value": 0.6, "speaker": "boss.white_mother", "text": "あなたの手は、私の手。あなたの灯は、私の灯" },
+        { "trigger": "hp_below", "value": 0.2, "speaker": "npc.shiori", "text": "ぜんぶ覚えておくって言ったよね。……だから、もう送らない" },
+        { "trigger": "hp_below", "value": 0.2, "speaker": "boss.white_mother", "text": "記録されないものは、無かったものと同じです" },
+        { "trigger": "defeat", "speaker": "player", "text": "……ヨル" }
+      ],
+      "reward": { "fragment": "true_name", "value": "ヨル" },
+      "postEvents": [
+        { "type": "cutscene", "id": "ev.ending.lights_out" },
+        { "type": "ui_text", "key": "ui.ending.saveScreen", "text": "記録はここで終わる。ここから先は、君のものだ" }
+      ]
+    }
+  ]
+}

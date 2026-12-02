@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "0.1-draft",
+  "note": "伏線管理表の構造化版。docs/story/foreshadowing.md と同時に更新すること。",
+  "revealFlag": "flag.truthRevealed",
+  "uiTextSwap": [
+    { "key": "ui.enemyDefeated", "before": "浄化完了", "after": "上書き完了", "condition": "flag.truthRevealed && state.urabiActive" },
+    { "key": "ui.bestiaryTitle", "before": "目録", "after": "標本目録", "condition": "chapter >= 4" },
+    { "key": "ui.savePointName", "before": "栞の頁", "after": "栞の頁", "condition": "always" },
+    { "key": "ui.gameOver", "before": "記録が途切れた", "after": "記録が途切れた", "condition": "always" },
+    { "key": "ui.continue", "before": "前の頁から再開する", "after": "前の頁から再開する", "condition": "always" },
+    { "key": "ui.ending.saveScreen", "before": null, "after": "記録はここで終わる。ここから先は、君のものだ", "condition": "event.ending" }
+  ],
+  "items": [
+    {
+      "id": "F01", "medium": "ui",
+      "plant": { "chapter": 1, "scene": "first_enemy_defeat", "text": "浄化完了／図鑑名「目録」" },
+      "payoff": { "chapter": 3, "scene": "after_boss_yuu", "text": "上書き完了。目録は白の母の標本目録" },
+      "extraPayoff": { "chapter": 4, "scene": "tenkai_archive", "text": "記録された影獣が白く固められて並ぶ" }
+    },
+    {
+      "id": "F02", "medium": "item",
+      "plant": { "chapter": 1, "scene": "departure", "itemId": "item.shiratsuyu", "text": "白露の雫：白の母が与える恵み。傷を白く塞ぐ" },
+      "payoff": { "chapter": 3, "scene": "first_use_after_reveal", "text": "傷口が白い紙のように塞がる。リオは白でできた筆" }
+    },
+    {
+      "id": "F03", "medium": "ui",
+      "plant": { "chapter": 1, "scene": "first_save_point", "text": "栞の頁／記録が途切れた／前の頁から再開する" },
+      "payoff": { "chapter": 3, "scene": "boss_yuu_battle", "text": "セーブは観測報告。前の頁＝前代の灯守り" },
+      "extraPayoff": { "chapter": 4, "scene": "ending", "text": "セーブ画面が出ず「記録はここで終わる」" }
+    },
+    {
+      "id": "F04", "medium": "npc_line",
+      "plant": { "chapter": 1, "scene": "village_child", "speaker": "npc.village_child", "text": "ねえ、夜ってなあに？" },
+      "payoff": { "chapter": 3, "scene": "fragment_3", "text": "夜は天蓋に消された。大地の本当の名はヨル" },
+      "extraPayoff": { "chapter": 4, "scene": "ending", "speaker": "npc.village_child", "text": "ねえ、あれが夜？" }
+    },
+    {
+      "id": "F05", "medium": "npc_line",
+      "plant": { "chapter": 1, "scene": "elder_farewell", "speaker": "npc.elder_touma", "text": "影獣の言葉に耳を貸してはならぬ。あれは鳴き声に過ぎん" },
+      "payoff": { "chapter": 3, "scene": "urabi_acquired", "text": "裏灯で鳴き声が言葉になる。影獣＝ヨルの民" }
+    },
+    {
+      "id": "F06", "medium": "boss_behavior",
+      "plant": { "chapter": 1, "scene": "boss_nenookina", "bossId": "boss.nenookina", "text": "洞から離れず、洞への攻撃を体で受ける。「……また、書き換えに来たのか」" },
+      "payoff": { "chapter": 3, "scene": "fragment_3", "text": "洞にはヨルの民の子どもが眠っていた。翁は守り手" }
+    },
+    {
+      "id": "F07", "medium": "boss_behavior",
+      "plant": { "chapter": 2, "scene": "boss_sarana", "bossId": "boss.sarana", "text": "砂時計で戦闘を巻き戻し「……百十二回目」" },
+      "payoff": { "chapter": 3, "scene": "boss_yuu_battle", "text": "リオは112人目の灯守り" }
+    },
+    {
+      "id": "F08", "medium": "environment",
+      "plant": { "chapter": 2, "scene": "harna_sundials", "puzzleId": "puzzle.ch2.sundial", "text": "影のない世界なのに日時計がある" },
+      "payoff": { "chapter": 3, "scene": "fragment_3", "text": "天蓋以前、太陽と夜が巡る世界が実在した" }
+    },
+    {
+      "id": "F09", "medium": "boss_behavior",
+      "plant": { "chapter": 3, "scene": "boss_yuu", "bossId": "boss.yuu", "text": "リオと同じ回避ロール・ランタン攻撃", "setup": ["ch2.mural_west", "fragment_2"] },
+      "payoff": { "chapter": 3, "scene": "after_boss_yuu", "text": "ユウは111人目の灯守り" }
+    },
+    {
+      "id": "F10", "medium": "npc_line",
+      "plant": { "chapter": 1, "scene": "after_beacon_1", "speaker": "npc.shiori", "text": "大丈夫、ぜんぶ覚えておくから" },
+      "payoff": { "chapter": 3, "scene": "boss_yuu_battle", "speaker": "npc.shiori", "text": "対象は欠陥個体。速やかに上書きして" },
+      "extraPayoff": { "chapter": 4, "scene": "boss_white_mother_phase3", "text": "栞が自分のページを破り、記録をやめる" }
+    }
+  ]
+}
