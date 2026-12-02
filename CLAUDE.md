@@ -21,6 +21,7 @@
 | `npm run dev` | 開発サーバー起動（http://localhost:5173） |
 | `npm run build` | 型チェック（`tsc`）＋本番ビルド |
 | `npm run preview` | ビルド結果のプレビュー |
+| `npm test` | テストの型チェック＋自動テスト（Vitest、`tests/`） |
 
 ## ディレクトリ構成と担当サブエージェント
 

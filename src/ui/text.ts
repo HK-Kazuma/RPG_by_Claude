@@ -54,8 +54,18 @@ const UI_TEXT: Readonly<Record<UiTextKey, string>> = {
   'ui.vision': '映像',
   'ui.chapterEndArchive': '記録を読み返す',
   'ui.chapterEndRetry': 'もう一度守護者に挑む',
+  'ui.chapterEndRestart': 'はじめから遊ぶ',
   'ui.controls':
-    'WASD 移動 ／ マウス カメラ ／ 左クリック・J 攻撃 ／ 1・2・3 アビリティ ／ Space 回避 ／ Shift ジャンプ ／ 右クリック・Tab ロックオン',
+    'WASD 移動 ／ マウス カメラ ／ 左クリック・J 攻撃 ／ 1・2・3 アビリティ ／ 4 白露の雫 ／ Space 回避 ／ Shift ジャンプ ／ 右クリック・Tab ロックオン',
+  // フィールド（謎解き）
+  'ui.fieldControls': 'WASD 移動 ／ マウス カメラ ／ 左クリック・J 叩く ／ F・Enter 調べる ／ H 栞に聞く ／ M 記録',
+  'ui.objective': '目的',
+  'ui.promptInteract': 'F',
+  'ui.promptAttack': 'J',
+  // 白露の雫
+  'ui.itemSlot': '雫',
+  'ui.itemNone': '白露の雫がない',
+  'ui.itemUsed': '白露の雫',
 };
 
 const SPEAKER_NAME: Readonly<Record<string, string>> = {

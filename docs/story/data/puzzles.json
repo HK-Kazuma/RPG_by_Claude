@@ -36,8 +36,8 @@
       },
       "failures": [
         { "when": { "gate_b": "open" }, "result": "flood_lower_terrace", "effect": "push_player_to_checkpoint", "damage": 0, "autoReset": ["gate_b"] },
-        { "when": { "gate_a": "open", "gate_c": "open" }, "result": "insufficient_water", "effect": "root_twitch_only" },
-        { "when": { "gate_c": "open", "fallen_log": "hanging" }, "result": "water_dammed", "effect": "leaves_pile_up_at_log" }
+        { "when": { "gate_c": "open", "fallen_log": "hanging" }, "result": "water_dammed", "effect": "leaves_pile_up_at_log" },
+        { "when": { "gate_a": "open", "gate_c": "open" }, "result": "insufficient_water", "effect": "root_twitch_only" }
       ],
       "hints": [
         { "stage": 1, "text": "葉っぱを水に流したら、どっちへ行くか分かるかも。" },

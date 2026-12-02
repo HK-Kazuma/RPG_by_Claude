@@ -164,20 +164,18 @@ const SCENES: readonly DialogueScene[] = [
       say('enemy.koke_kage', '（ククル……ククル……）', 'cry', ['F05']),
       say('npc.shiori', '影獣——苔影だね。\n綻びから湧いて、土地を蝕むんだって。'),
       think('（鳴き声が、谷の奥へ奥へと続いている）'),
-      say('npc.shiori', '水路の先に石碑があるよ。調べてみよう。'),
+      say('npc.shiori', '水路の分かれ目に石碑があるよ。調べてみよう。'),
     ],
   },
 
-  // --- 謎解き「根に水を還す」（3D の謎解きが実装されるまでの語りによる代替） ------
+  // --- 謎解き「根に水を還す」が解けたあと（謎解きそのものはフィールドで遊ぶ。src/data/valley_ch1.ts） ------
   {
     id: 'ev.ch1.root_rises',
     location: '苔の谷・大根（おおね）',
     backdrop: 'root',
     steps: [
-      narrate('滝へ流れる水門を閉じ、苔の乾いた古い水門を開く。\n蔓を断ち切ると、水路をふさいでいた倒木が転がり落ちた。'),
       narrate('白く乾いた苔の道を、水が走っていく。'),
       narrate('渇いていた大根が水を吸い、ゆっくりと持ち上がった。\n奥への道が開く。'),
-      phase('puzzle_solved'),
       narrate('根の隙間で、何か小さなものが丸くなっていた気がした。', ['F06']),
       narrate('どこからか、かすかな鼻歌。……風の音だろうか。'),
       say('npc.shiori', '開いたね！ この先が守護者の間だよ。'),
@@ -735,8 +733,7 @@ export const CHAPTER1_STORY: ChapterStoryData = {
     { kind: 'stele', steleId: 'stele.ch1.himori', optional: true, prompt: '祠のかたわらに、古い石碑がある。', backdrop: 'village' },
     { kind: 'scene', sceneId: 'ev.ch1.child_night' },
     { kind: 'scene', sceneId: 'ev.ch1.valley_arrival' },
-    { kind: 'stele', steleId: 'stele.ch1.root', backdrop: 'valley' },
-    { kind: 'scene', sceneId: 'ev.ch1.root_rises' },
+    { kind: 'puzzle', puzzleId: 'puzzle.ch1.root_water', steleIds: ['stele.ch1.root'], postSceneId: 'ev.ch1.root_rises' },
     { kind: 'stele', steleId: 'stele.ch1.guardian', optional: true, prompt: '洞の入口に、苔に埋もれた碑がある。', backdrop: 'root' },
     { kind: 'battle', bossId: 'boss.nenookina', preSceneId: 'ev.ch1.boss_pre', postSceneId: 'ev.ch1.boss_post' },
     { kind: 'scene', sceneId: 'ev.ch1.beacon' },

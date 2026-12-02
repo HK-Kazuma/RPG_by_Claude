@@ -20,6 +20,7 @@ import type {
   FragmentId,
   GameEvent,
   ItemDefinition,
+  PuzzleId,
   SpeakerId,
   Stele,
   SteleId,
@@ -82,7 +83,8 @@ export interface DialogueBranchStep {
 export type DialogueStep = DialogueLine | DialogueChoiceStep | DialogueEventStep | DialogueBranchStep;
 
 /** シーンの背景（会話ウィンドウの後ろに敷く2D背景。'arena' は3Dのアリーナをそのまま見せる） */
-export type SceneBackdrop = 'village' | 'valley' | 'root' | 'arena' | 'vision' | 'beacon';
+/** 'field' = 2D の背景を敷かず、3D のフィールドの上に会話・石碑を重ねる */
+export type SceneBackdrop = 'village' | 'valley' | 'root' | 'arena' | 'vision' | 'beacon' | 'field';
 
 export interface DialogueScene {
   readonly id: CutsceneId;
@@ -147,7 +149,7 @@ export interface FragmentRecord {
 
 /**
  * 章の冒険サイクル（到達 → 謎解き → 守護者戦 → 真実の断片）を、会話・石碑・戦闘の順番として並べたもの。
- * 実装されていない部分（フィールド探索・謎解きの3D操作）は scene で代わりに語る。
+ * 謎解き（puzzle）は3Dのフィールドで遊ぶ。フィールドの石碑は台本の順ではなく、プレイヤーが近づいて「調べる」で読む。
  */
 export type ChapterFlowStep =
   | { readonly kind: 'scene'; readonly sceneId: CutsceneId }
@@ -160,6 +162,8 @@ export type ChapterFlowStep =
       /** 石碑の後ろに敷く背景（省略時は 'arena'） */
       readonly backdrop?: SceneBackdrop;
     }
+  /** フィールドで謎解きを解く（解けるまで次へ進まない）。steleIds はフィールドで調べられる石碑 */
+  | { readonly kind: 'puzzle'; readonly puzzleId: PuzzleId; readonly steleIds: readonly SteleId[]; readonly postSceneId?: CutsceneId }
   | { readonly kind: 'battle'; readonly bossId: BossId; readonly preSceneId?: CutsceneId; readonly postSceneId?: CutsceneId }
   | { readonly kind: 'chapter_end'; readonly title: string; readonly sub: string };
 
